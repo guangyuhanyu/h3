@@ -384,9 +384,9 @@ const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f
 $('#sendBtn').onclick=async()=>{ const M=$('#sendMsg'), B=$('#sendBtn');
   if(!GAS_URL){ M.className='sendmsg no'; M.textContent='Thầy chưa cài địa chỉ nhận bài. Bạn chụp màn hình kết quả gửi Zalo cho Thầy nhé.'; return }
   B.disabled=true; M.className='sendmsg'; M.textContent='Đang gửi… (file ghi âm có thể mất vài giây)';
-  const audios=[]; for(const [i,r] of Object.entries(recs)){ const ext=/mp4|aac|m4a/.test(r.mime)?'m4a':(/ogg/.test(r.mime)?'ogg':'webm'); audios.push({q:+i, task:Q[i].task, mime:r.mime, ext, data:await b64(r.blob)}) }
+  const audios=[]; for(const [i,r] of Object.entries(recs)){ const ext=/mp4|aac|m4a/.test(r.mime)?'m4a':(/ogg/.test(r.mime)?'ogg':'webm'); audios.push({q:+i, task:Q[i].task, ins:Q[i].ins, mime:r.mime, ext, data:await b64(r.blob)}) }
   const payload={name, lesson:LESSON, title:TITLE, score:RESULT.ok, total:RESULT.total, hints:3-hints, time:new Date().toLocaleString('vi-VN'),
-    wrong:RESULT.wrong.map(i=>`[${SECS.find(s=>s[0]===Q[i].sec)[2]}] ${Q[i].stem||Q[i].big||Q[i].py||''} → ${aTxt(i)} (đúng: ${cTxt(i)})`).join('\n'), audios};
+    wrong:RESULT.wrong.map(i=>`[${SECS.find(s=>s[0]===Q[i].sec)[2]}] ${String(Q[i].stem||Q[i].big||Q[i].py||Q[i].ins||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ')} → ${aTxt(i)} (đúng: ${cTxt(i)})`).join('\n'), audios};
   try{ await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
     M.className='sendmsg ok'; M.textContent='✓ Đã gửi bài cho Thầy. Cảm ơn bạn!'; B.textContent='✓ Đã gửi'; }
   catch(e){ B.disabled=false; M.className='sendmsg no'; M.textContent='Gửi chưa được, bạn kiểm tra mạng rồi bấm gửi lại nhé.' } };
